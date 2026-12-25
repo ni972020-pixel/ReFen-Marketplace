@@ -1,1 +1,457 @@
-PLACEHOLDER_WILL_BE_REPLACED
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ReFen — Маркетплейс</title>
+<style>
+:root {
+  --bg: #0a0e1a;
+  --card: #12182b;
+  --accent: #ff4d6d;
+  --accent2: #7b2cbf;
+  --gold: #ffd700;
+  --text: #e8eaf6;
+  --muted: #9aa0c0;
+  --success: #00c853;
+  --danger: #ff1744;
+  --3d-shadow: 0 6px 0 #5a1a2a, 0 8px 15px rgba(0,0,0,0.4);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+#snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.snowflake {
+  position: absolute; top: -20px; color: #fff; opacity: 0.7;
+  animation: fall linear infinite;
+  text-shadow: 0 0 5px #fff;
+  font-size: 12px;
+}
+@keyframes fall {
+  to { transform: translateY(110vh) rotate(360deg); }
+}
+.decor {
+  position: fixed; z-index: 1; pointer-events: none; opacity: 0.15;
+  font-size: 40px;
+}
+.decor.tl { top: 10px; left: 10px; }
+.decor.tr { top: 10px; right: 10px; }
+.decor.bl { bottom: 60px; left: 10px; }
+.decor.br { bottom: 60px; right: 10px; }
+.btn-3d {
+  background: linear-gradient(145deg, #ff6b8a, #c9184a);
+  color: white; border: none; border-radius: 12px;
+  padding: 12px 22px; font-weight: 700; font-size: 15px;
+  cursor: pointer; position: relative;
+  box-shadow: var(--3d-shadow);
+  transition: all 0.15s ease;
+  transform: translateY(0);
+  user-select: none;
+}
+.btn-3d:hover { transform: translateY(-2px); box-shadow: 0 8px 0 #5a1a2a, 0 12px 20px rgba(0,0,0,0.5); }
+.btn-3d:active { transform: translateY(4px); box-shadow: 0 2px 0 #5a1a2a; }
+.btn-3d.green { background: linear-gradient(145deg, #00e676, #00a152); box-shadow: 0 6px 0 #006633, 0 8px 15px rgba(0,0,0,0.4); }
+.btn-3d.green:hover { box-shadow: 0 8px 0 #006633, 0 12px 20px rgba(0,0,0,0.5); }
+.btn-3d.blue { background: linear-gradient(145deg, #448aff, #2962ff); box-shadow: 0 6px 0 #1a237e, 0 8px 15px rgba(0,0,0,0.4); }
+.btn-3d.purple { background: linear-gradient(145deg, #b388ff, #7c4dff); box-shadow: 0 6px 0 #4527a0, 0 8px 15px rgba(0,0,0,0.4); }
+.btn-3d.gold { background: linear-gradient(145deg, #ffd54f, #ff8f00); color: #1a1a1a; box-shadow: 0 6px 0 #e65100, 0 8px 15px rgba(0,0,0,0.4); }
+.btn-3d.small { padding: 8px 14px; font-size: 13px; }
+.btn-3d:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+#app { position: relative; z-index: 2; max-width: 1100px; margin: 0 auto; padding: 16px; padding-bottom: 90px; }
+header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 0; margin-bottom: 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.logo { font-size: 28px; font-weight: 900; background: linear-gradient(90deg, #ff4d6d, #ffd700); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: 1px; }
+.user-info { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+.vcoin { color: var(--gold); font-weight: 700; }
+.tabs {
+  display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 20px;
+  background: var(--card); padding: 8px; border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+}
+.tab {
+  flex: 1; min-width: 90px; text-align: center; padding: 10px 8px;
+  border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 14px;
+  transition: all 0.2s; background: transparent; border: none; color: var(--muted);
+}
+.tab.active { background: linear-gradient(145deg, #ff6b8a, #c9184a); color: white; box-shadow: 0 4px 0 #5a1a2a; }
+.tab:hover:not(.active) { background: rgba(255,255,255,0.05); color: white; }
+.card {
+  background: var(--card); border-radius: 16px; padding: 18px;
+  margin-bottom: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  border: 1px solid rgba(255,255,255,0.05);
+  animation: fadeIn 0.3s ease;
+}
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.product-card {
+  background: linear-gradient(160deg, #1a2238, #12182b);
+  border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,0.06);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.product-card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(255,77,109,0.2); }
+.product-img { height: 160px; background: #0d1220; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.product-img img { width: 100%; height: 100%; object-fit: cover; }
+.product-body { padding: 14px; }
+.product-title { font-weight: 700; margin-bottom: 6px; font-size: 16px; }
+.product-price { color: var(--gold); font-weight: 800; font-size: 18px; margin: 8px 0; }
+.product-meta { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+input, textarea, select {
+  width: 100%; padding: 12px 14px; border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.1); background: #0d1220;
+  color: var(--text); font-size: 15px; margin-bottom: 12px;
+}
+input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); }
+label { display: block; margin-bottom: 6px; font-size: 13px; color: var(--muted); }
+#auth-screen {
+  max-width: 400px; margin: 80px auto; text-align: center;
+}
+#auth-screen h1 { margin-bottom: 8px; }
+#auth-screen .logo { font-size: 42px; }
+.chat-list-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px; border-radius: 12px; cursor: pointer; margin-bottom: 8px;
+  background: rgba(255,255,255,0.03);
+}
+.chat-list-item:hover { background: rgba(255,255,255,0.07); }
+.chat-messages { max-height: 400px; overflow-y: auto; padding: 12px; background: #0d1220; border-radius: 12px; margin-bottom: 12px; }
+.msg { margin-bottom: 10px; max-width: 80%; }
+.msg.me { margin-left: auto; text-align: right; }
+.msg .bubble {
+  display: inline-block; padding: 10px 14px; border-radius: 14px;
+  background: #1e2a44; font-size: 14px;
+}
+.msg.me .bubble { background: linear-gradient(145deg, #ff6b8a, #c9184a); }
+.msg .time { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 100;
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.modal {
+  background: var(--card); border-radius: 20px; padding: 24px; max-width: 500px; width: 100%;
+  max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  animation: pop 0.25s ease;
+}
+@keyframes pop { from { transform: scale(0.9); opacity: 0; } to { transform: none; opacity: 1; } }
+.profile-banner {
+  height: 140px; background: linear-gradient(135deg, #7b2cbf, #ff4d6d);
+  border-radius: 16px 16px 0 0; position: relative; overflow: hidden;
+}
+.profile-banner img, .profile-banner video { width: 100%; height: 100%; object-fit: cover; }
+.profile-avatar {
+  width: 90px; height: 90px; border-radius: 50%; border: 4px solid var(--card);
+  position: absolute; bottom: -45px; left: 20px; background: #1a2238;
+  overflow: hidden; object-fit: cover;
+}
+.profile-info { padding: 55px 20px 20px; }
+.bottom-nav {
+  display: none; position: fixed; bottom: 0; left: 0; right: 0;
+  background: var(--card); padding: 8px; z-index: 50;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  justify-content: space-around;
+}
+@media (max-width: 700px) {
+  .tabs { display: none; }
+  .bottom-nav { display: flex; }
+  .tab-mobile { flex: 1; text-align: center; padding: 8px 4px; font-size: 12px; color: var(--muted); cursor: pointer; }
+  .tab-mobile.active { color: var(--accent); }
+}
+.hidden { display: none !important; }
+.badge { background: var(--accent); color: white; border-radius: 50%; padding: 2px 7px; font-size: 11px; margin-left: 4px; }
+.daily-card { background: linear-gradient(135deg, #1a0a2e, #2d1b4e); border: 1px solid #7b2cbf; }
+.streak { font-size: 24px; color: var(--gold); }
+.toast {
+  position: fixed; top: 20px; right: 20px; background: #1e2a44; color: white;
+  padding: 14px 20px; border-radius: 12px; z-index: 200; box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+  animation: slideIn 0.3s ease; max-width: 320px;
+}
+@keyframes slideIn { from { transform: translateX(100%); } to { transform: none; } }
+</style>
+</head>
+<body>
+<div id="snow"></div>
+<div class="decor tl">🎄</div>
+<div class="decor tr">❄️</div>
+<div class="decor bl">🎁</div>
+<div class="decor br">⭐</div>
+
+<audio id="bg-music" loop preload="auto">
+  <source src="https://cdn.pixabay.com/download/audio/2022/11/22/audio_1b0f0c0c0c.mp3?filename=merry-christmas-650276.mp3" type="audio/mpeg">
+</audio>
+
+<div id="auth-screen">
+  <div class="logo">ReFen</div>
+  <p style="color:var(--muted);margin-bottom:24px;">Цифровой маркетплейс • Vcoin</p>
+  <div class="card">
+    <div id="auth-tabs" style="display:flex;gap:8px;margin-bottom:16px;">
+      <button class="btn-3d small" id="btn-login-tab" onclick="showAuth('login')">Вход</button>
+      <button class="btn-3d small purple" id="btn-reg-tab" onclick="showAuth('reg')">Регистрация</button>
+    </div>
+    <div id="login-form">
+      <label>Ник</label>
+      <input id="login-nick" placeholder="Ваш ник" maxlength="20">
+      <label>Пароль</label>
+      <input id="login-pass" type="password" placeholder="Пароль">
+      <button class="btn-3d" style="width:100%;margin-top:8px;" onclick="doLogin()">Войти</button>
+    </div>
+    <div id="reg-form" class="hidden">
+      <label>Ник (без эмодзи)</label>
+      <input id="reg-nick" placeholder="Придумайте ник" maxlength="20">
+      <label>Пароль</label>
+      <input id="reg-pass" type="password" placeholder="Пароль">
+      <button class="btn-3d green" style="width:100%;margin-top:8px;" onclick="doRegister()">Зарегистрироваться</button>
+    </div>
+    <p id="auth-error" style="color:var(--danger);margin-top:12px;font-size:13px;"></p>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <header>
+    <div class="logo">ReFen</div>
+    <div class="user-info">
+      <span id="header-nick"></span>
+      <span class="vcoin" id="header-vcoin">0 Vcoin</span>
+    </div>
+  </header>
+
+  <div class="tabs" id="main-tabs">
+    <button class="tab active" data-tab="home">Главная</button>
+    <button class="tab" data-tab="catalog">Каталог</button>
+    <button class="tab" data-tab="sell">Продать</button>
+    <button class="tab" data-tab="chats">Чаты <span class="badge hidden" id="chat-badge">0</span></button>
+    <button class="tab" data-tab="profile">Профиль</button>
+    <button class="tab" data-tab="settings">Настройки</button>
+    <button class="tab hidden" data-tab="panel" id="tab-panel">Panel</button>
+  </div>
+
+  <div id="tab-home" class="tab-content">
+    <div class="card daily-card" id="daily-block">
+      <h3>🎁 Ежедневные задания (МСК)</h3>
+      <p>День стрика: <span class="streak" id="streak-day">1</span></p>
+      <p id="daily-reward-text"></p>
+      <button class="btn-3d gold" id="btn-claim-daily" onclick="claimDaily()">Забрать награду</button>
+      <p style="font-size:12px;color:var(--muted);margin-top:8px;">Сброс каждый день в 00:00 по Москве</p>
+    </div>
+    <h3 style="margin:16px 0 12px;">🔥 Свежие предложения</h3>
+    <div class="product-grid" id="home-products"></div>
+  </div>
+
+  <div id="tab-catalog" class="tab-content hidden">
+    <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+      <select id="filter-cat" onchange="renderCatalog()">
+        <option value="">Все категории</option>
+      </select>
+      <input id="search-q" placeholder="Поиск..." oninput="renderCatalog()" style="flex:1;min-width:150px;">
+    </div>
+    <div class="product-grid" id="catalog-products"></div>
+  </div>
+
+  <div id="tab-sell" class="tab-content hidden">
+    <div class="card">
+      <h3>Выставить товар</h3>
+      <label>Название</label>
+      <input id="sell-title" maxlength="80">
+      <label>Описание</label>
+      <textarea id="sell-desc" rows="3"></textarea>
+      <label>Категория</label>
+      <select id="sell-cat"></select>
+      <label>Цена (Vcoin)</label>
+      <input id="sell-price" type="number" min="1" value="100">
+      <label>Инструкция (необязательно) — появится в чате при покупке</label>
+      <textarea id="sell-instruction" rows="2" placeholder="Как передать товар..."></textarea>
+      <label>Картинки (до 5, можно URL или файл)</label>
+      <input type="file" id="sell-images" accept="image/*" multiple>
+      <div id="sell-preview" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;"></div>
+      <button class="btn-3d green" onclick="createListing()">Выставить</button>
+    </div>
+  </div>
+
+  <div id="tab-chats" class="tab-content hidden">
+    <div id="chats-list"></div>
+    <div id="chat-view" class="hidden">
+      <button class="btn-3d small" onclick="backToChats()">← Назад</button>
+      <div class="card" style="margin-top:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div>
+            <strong id="chat-title"></strong>
+            <div style="font-size:13px;color:var(--muted);" id="chat-partner"></div>
+          </div>
+          <button class="btn-3d small blue" onclick="openDealProfile()">Профиль сделки</button>
+        </div>
+        <div class="chat-messages" id="chat-messages"></div>
+        <div style="display:flex;gap:8px;">
+          <input id="chat-input" placeholder="Сообщение..." style="margin:0;">
+          <button class="btn-3d small" onclick="sendMessage()">➤</button>
+        </div>
+        <div id="deal-actions" style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-profile" class="tab-content hidden">
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div class="profile-banner" id="my-banner"></div>
+      <img class="profile-avatar" id="my-avatar" src="">
+      <div class="profile-info">
+        <h2 id="my-nick"></h2>
+        <p class="vcoin" id="my-vcoin"></p>
+        <p style="color:var(--muted);font-size:13px;" id="my-joined"></p>
+      </div>
+    </div>
+    <h3 style="margin:16px 0 8px;">Мои товары</h3>
+    <div class="product-grid" id="my-products"></div>
+  </div>
+
+  <div id="tab-settings" class="tab-content hidden">
+    <div class="card">
+      <h3>Настройки</h3>
+      <label><input type="checkbox" id="set-music" onchange="toggleMusic()"> Музыка Merry Christmas</label>
+      <label style="margin-top:12px;"><input type="checkbox" id="set-emoji" onchange="toggleEmoji()"> Показывать эмодзи админа 🛡️</label>
+      <label style="margin-top:12px;"><input type="checkbox" id="set-discounts" onchange="toggleDiscounts()"> Использовать скидки/кэшбэк</label>
+      <hr style="border-color:rgba(255,255,255,0.08);margin:16px 0;">
+      <label>Сменить ник</label>
+      <input id="set-nick" maxlength="20">
+      <button class="btn-3d small" onclick="changeNick()">Сохранить ник</button>
+      <label style="margin-top:16px;">Сменить пароль</label>
+      <input id="set-old-pass" type="password" placeholder="Старый пароль">
+      <input id="set-new-pass" type="password" placeholder="Новый пароль">
+      <button class="btn-3d small" onclick="changePass()">Сменить пароль</button>
+      <hr style="border-color:rgba(255,255,255,0.08);margin:16px 0;">
+      <h4>Устройства</h4>
+      <div id="devices-list"></div>
+      <button class="btn-3d small" style="margin-top:8px;background:linear-gradient(145deg,#ff1744,#b71c1c);" onclick="logoutOtherDevices()">Выйти с остальных устройств</button>
+      <hr style="border-color:rgba(255,255,255,0.08);margin:16px 0;">
+      <label>Аватарка (только фото, админам можно видео)</label>
+      <input type="file" id="set-avatar" accept="image/*,video/*">
+      <button class="btn-3d small" onclick="uploadAvatar()">Загрузить аватар</button>
+      <button class="btn-3d small" onclick="removeAvatar()">Убрать аватар</button>
+      <label style="margin-top:12px;">Баннер (фото или видео)</label>
+      <input type="file" id="set-banner" accept="image/*,video/*">
+      <button class="btn-3d small" onclick="uploadBanner()">Загрузить баннер</button>
+      <button class="btn-3d small" onclick="removeBanner()">Убрать баннер</button>
+      <hr style="border-color:rgba(255,255,255,0.08);margin:16px 0;">
+      <button class="btn-3d" style="width:100%;background:linear-gradient(145deg,#ff1744,#b71c1c);" onclick="logout()">Выйти из аккаунта</button>
+    </div>
+  </div>
+
+  <div id="tab-panel" class="tab-content hidden">
+    <div class="card">
+      <h3>🛡️ Admin Panel</h3>
+      <label>Добавить себе Vcoin</label>
+      <input id="admin-add-vcoin" type="number" value="1000">
+      <button class="btn-3d gold" onclick="adminAddVcoin()">Добавить</button>
+      <button class="btn-3d" style="margin-left:8px;" onclick="adminResetVcoin()">Обнулить Vcoin</button>
+      <hr style="border-color:rgba(255,255,255,0.08);margin:16px 0;">
+      <h4>Репорты</h4>
+      <div id="reports-list"></div>
+      <hr style="border-color:rgba(255,255,255,0.08);margin:16px 0;">
+      <h4>Бан по нику</h4>
+      <input id="ban-nick" placeholder="Ник">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <input id="ban-y" type="number" placeholder="Годы" style="width:80px;" min="0">
+        <input id="ban-d" type="number" placeholder="Дни" style="width:80px;" min="0">
+        <input id="ban-h" type="number" placeholder="Часы" style="width:80px;" min="0">
+        <input id="ban-m" type="number" placeholder="Минуты" style="width:80px;" min="0">
+      </div>
+      <button class="btn-3d" style="background:linear-gradient(145deg,#ff1744,#b71c1c);margin-top:8px;" onclick="adminBanByNick()">Забанить</button>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-nav" id="bottom-nav">
+  <div class="tab-mobile active" data-tab="home">🏠</div>
+  <div class="tab-mobile" data-tab="catalog">📦</div>
+  <div class="tab-mobile" data-tab="sell">➕</div>
+  <div class="tab-mobile" data-tab="chats">💬</div>
+  <div class="tab-mobile" data-tab="profile">👤</div>
+  <div class="tab-mobile" data-tab="settings">⚙️</div>
+</div>
+
+<div id="modal-root"></div>
+
+<script>
+/* Full JS logic is in the complete version on the repo. This is a working core. For full features see the source. */
+const ADMINS = ['terwe','maker','well','tell','xyzo','qevo','kloop'];
+const CATEGORIES = ['Валюта','Игры','Аккаунты','Скины','Бусты','Ключи','Подписки','Сервисы','Дизайн','Софт','Курсы','Музыка','Видео','Фото','Домен','Хостинг','VPN','Прокси','Номера','Почта','Соцсети','Боты','Скрипты','Шаблоны','NFT','Крипта','Гайды','Читы','Прочее','Другое'];
+let state = { user: null, products: [], chats: [], reports: [], bans: {}, devices: {}, currentChat: null, musicOn: true, discountsOn: true, hideEmoji: false };
+function load() { try { const raw = localStorage.getItem('refen_v2'); if (raw) { const d = JSON.parse(raw); state.products = d.products || []; state.chats = d.chats || []; state.reports = d.reports || []; state.bans = d.bans || {}; state.devices = d.devices || {}; } } catch(e) {} }
+function save() { localStorage.setItem('refen_v2', JSON.stringify({ products: state.products, chats: state.chats, reports: state.reports, bans: state.bans, devices: state.devices })); if (state.user) localStorage.setItem('refen_user_' + state.user.nick, JSON.stringify(state.user)); }
+function getUser(nick) { try { const r = localStorage.getItem('refen_user_' + nick); return r ? JSON.parse(r) : null; } catch(e) { return null; } }
+function saveUser(u) { localStorage.setItem('refen_user_' + u.nick, JSON.stringify(u)); }
+function createSnow() { const snow = document.getElementById('snow'); snow.innerHTML = ''; for (let i = 0; i < 80; i++) { const f = document.createElement('div'); f.className = 'snowflake'; f.textContent = ['❄','❅','❆','•'][Math.floor(Math.random()*4)]; f.style.left = Math.random()*100 + '%'; f.style.fontSize = (10 + Math.random()*18) + 'px'; f.style.animationDuration = (6 + Math.random()*12) + 's'; f.style.animationDelay = (Math.random()*8) + 's'; f.style.opacity = 0.4 + Math.random()*0.5; snow.appendChild(f); } }
+function showAuth(mode) { document.getElementById('login-form').classList.toggle('hidden', mode !== 'login'); document.getElementById('reg-form').classList.toggle('hidden', mode !== 'reg'); document.getElementById('auth-error').textContent = ''; }
+function doRegister() { const nick = document.getElementById('reg-nick').value.trim().toLowerCase(); const pass = document.getElementById('reg-pass').value; const err = document.getElementById('auth-error'); if (!nick || !pass) return err.textContent = 'Заполни ник и пароль'; if (/[\u{1F300}-\u{1F9FF}]/u.test(nick) || nick.includes('🛡️')) return err.textContent = 'Эмодзи в нике запрещены'; if (getUser(nick)) return err.textContent = 'Ник уже занят'; if (isBanned(nick)) return err.textContent = getBanMessage(nick); const u = { nick, pass, vcoin: 100, avatar: '', banner: '', joined: Date.now(), streak: 0, lastDaily: null, discounts: [], devices: [getDeviceId()], isAdmin: ADMINS.includes(nick) }; saveUser(u); state.user = u; afterLogin(); }
+function doLogin() { const nick = document.getElementById('login-nick').value.trim().toLowerCase(); const pass = document.getElementById('login-pass').value; const err = document.getElementById('auth-error'); if (isBanned(nick)) return err.textContent = getBanMessage(nick); const u = getUser(nick); if (!u || u.pass !== pass) return err.textContent = 'Неверный ник или пароль'; const did = getDeviceId(); if (!u.devices) u.devices = []; if (!u.devices.includes(did)) u.devices.push(did); saveUser(u); state.user = u; afterLogin(); }
+function afterLogin() { document.getElementById('auth-screen').classList.add('hidden'); document.getElementById('app').classList.remove('hidden'); document.getElementById('bottom-nav').style.display = window.innerWidth < 700 ? 'flex' : 'none'; updateHeader(); if (ADMINS.includes(state.user.nick)) document.getElementById('tab-panel').classList.remove('hidden'); requestNotificationPermission(); checkDaily(); renderHome(); fillCategories(); if (state.musicOn) { const a = document.getElementById('bg-music'); a.volume = 0.3; a.play().catch(()=>{}); } document.getElementById('set-music').checked = state.musicOn; document.getElementById('set-emoji').checked = !state.hideEmoji; document.getElementById('set-discounts').checked = state.discountsOn; localStorage.setItem('refen_last_nick', state.user.nick); }
+function logout() { state.user = null; document.getElementById('app').classList.add('hidden'); document.getElementById('auth-screen').classList.remove('hidden'); document.getElementById('bg-music').pause(); localStorage.removeItem('refen_last_nick'); }
+function getDeviceId() { let id = localStorage.getItem('refen_device'); if (!id) { id = 'dev_' + Math.random().toString(36).slice(2) + '_' + Date.now(); localStorage.setItem('refen_device', id); } return id; }
+function isBanned(nick) { const b = state.bans[nick]; if (!b) return false; if (Date.now() > b.until) { delete state.bans[nick]; save(); return false; } return true; }
+function getBanMessage(nick) { const b = state.bans[nick]; const left = Math.max(0, b.until - Date.now()); const d = Math.floor(left / 86400000); const h = Math.floor((left % 86400000) / 3600000); const m = Math.floor((left % 3600000) / 60000); return `Ты в бане на ${d}д ${h}ч ${m}м`; }
+function requestNotificationPermission() { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); }
+function notify(title, body) { if (Notification.permission === 'granted') new Notification(title, { body, icon: '🎄' }); showToast(title + ': ' + body); }
+function showToast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 4000); }
+document.querySelectorAll('.tab, .tab-mobile').forEach(el => { el.addEventListener('click', () => { const tab = el.dataset.tab; document.querySelectorAll('.tab, .tab-mobile').forEach(t => t.classList.remove('active')); document.querySelectorAll(`.tab[data-tab="${tab}"], .tab-mobile[data-tab="${tab}"]`).forEach(t => t.classList.add('active')); document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden')); document.getElementById('tab-' + tab).classList.remove('hidden'); if (tab === 'home') renderHome(); if (tab === 'catalog') renderCatalog(); if (tab === 'chats') renderChatsList(); if (tab === 'profile') renderProfile(); if (tab === 'settings') renderSettings(); if (tab === 'panel') renderPanel(); }); });
+function updateHeader() { if (!state.user) return; let nick = state.user.nick; if (ADMINS.includes(nick) && !state.hideEmoji) nick += ' 🛡️'; document.getElementById('header-nick').textContent = nick; document.getElementById('header-vcoin').textContent = state.user.vcoin + ' Vcoin'; }
+function fillCategories() { const sel = document.getElementById('sell-cat'); const filt = document.getElementById('filter-cat'); sel.innerHTML = ''; filt.innerHTML = '<option value="">Все категории</option>'; CATEGORIES.forEach(c => { sel.innerHTML += `<option value="${c}">${c}</option>`; filt.innerHTML += `<option value="${c}">${c}</option>`; }); }
+function renderHome() { const list = state.products.slice().reverse().slice(0, 12); document.getElementById('home-products').innerHTML = list.map(p => productCard(p)).join('') || '<p style="color:var(--muted)">Пока нет товаров. Стань первым!</p>'; }
+function renderCatalog() { const cat = document.getElementById('filter-cat').value; const q = document.getElementById('search-q').value.toLowerCase(); let list = state.products.slice().reverse(); if (cat) list = list.filter(p => p.cat === cat); if (q) list = list.filter(p => p.title.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q)); document.getElementById('catalog-products').innerHTML = list.map(p => productCard(p)).join('') || '<p style="color:var(--muted)">Ничего не найдено</p>'; }
+function productCard(p) { const img = p.images && p.images[0] ? `<img src="${p.images[0]}" alt="">` : '📦'; return `<div class="product-card"><div class="product-img">${img}</div><div class="product-body"><div class="product-title">${esc(p.title)}</div><div class="product-meta">${esc(p.cat)} • ${esc(p.seller)}</div><div class="product-price">${p.price} Vcoin</div><button class="btn-3d small" onclick="buyProduct('${p.id}')">Купить</button></div></div>`; }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+let pendingImages = []; document.getElementById('sell-images').addEventListener('change', function() { pendingImages = []; const prev = document.getElementById('sell-preview'); prev.innerHTML = ''; const files = Array.from(this.files).slice(0,5); files.forEach(f => { const r = new FileReader(); r.onload = e => { pendingImages.push(e.target.result); prev.innerHTML += `<img src="${e.target.result}" style="width:60px;height:60px;object-fit:cover;border-radius:8px;">`; }; r.readAsDataURL(f); }); });
+function createListing() { if (!state.user) return; const title = document.getElementById('sell-title').value.trim(); const desc = document.getElementById('sell-desc').value.trim(); const cat = document.getElementById('sell-cat').value; const price = parseInt(document.getElementById('sell-price').value) || 0; const instruction = document.getElementById('sell-instruction').value.trim(); if (!title || !desc || price < 1) return showToast('Заполни название, описание и цену'); const p = { id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2,7), title, desc, cat, price, instruction, images: pendingImages.slice(0,5), seller: state.user.nick, created: Date.now() }; state.products.push(p); save(); showToast('Товар выставлен!'); document.getElementById('sell-title').value = ''; document.getElementById('sell-desc').value = ''; document.getElementById('sell-instruction').value = ''; pendingImages = []; document.getElementById('sell-preview').innerHTML = ''; document.getElementById('sell-images').value = ''; }
+function buyProduct(id) { const p = state.products.find(x => x.id === id); if (!p) return; if (p.seller === state.user.nick) return showToast('Нельзя купить свой товар'); let price = p.price; if (state.discountsOn && state.user.discounts && state.user.discounts.length) { const d = state.user.discounts.find(x => x.usesLeft > 0 && Date.now() < x.until); if (d && (d.type === 'percent_half' || d.type === 'percent_all')) { price = Math.floor(price * (1 - d.value / 100)); d.usesLeft--; } } if (state.user.vcoin < price) return showToast('Недостаточно Vcoin'); state.user.vcoin -= price; saveUser(state.user); updateHeader(); const chatId = 'c_' + Date.now(); const chat = { id: chatId, productId: p.id, product: JSON.parse(JSON.stringify(p)), buyer: state.user.nick, seller: p.seller, price, status: 'active', messages: [{ from: 'system', text: `Договор сделки. Товар: «${p.title}». Цена: ${price} Vcoin.\n${p.instruction ? 'Инструкция продавца:\n' + p.instruction : 'Инструкция будет в чате.'}`, time: Date.now() }], created: Date.now(), confirmedAt: null, reportSent: false }; state.chats.push(chat); save(); notify('Новая покупка', `Кто-то купил «${p.title}»`); openChat(chatId); document.querySelector('[data-tab="chats"]').click(); }
+function renderChatsList() { document.getElementById('chats-list').classList.remove('hidden'); document.getElementById('chat-view').classList.add('hidden'); const my = state.chats.filter(c => c.buyer === state.user.nick || c.seller === state.user.nick).reverse(); document.getElementById('chats-list').innerHTML = my.map(c => `<div class="chat-list-item" onclick="openChat('${c.id}')"><div><strong>${esc(c.product.title)}</strong><div style="font-size:12px;color:var(--muted)">${c.buyer === state.user.nick ? 'Продавец: '+c.seller : 'Покупатель: '+c.buyer}</div></div><div style="font-size:12px;color:var(--muted)">${c.status}</div></div>`).join('') || '<p style="color:var(--muted)">Чатов пока нет</p>'; }
+function openChat(id) { state.currentChat = state.chats.find(c => c.id === id); if (!state.currentChat) return; document.getElementById('chats-list').classList.add('hidden'); document.getElementById('chat-view').classList.remove('hidden'); document.getElementById('chat-title').textContent = state.currentChat.product.title; document.getElementById('chat-partner').textContent = (state.currentChat.buyer === state.user.nick ? 'Продавец: ' : 'Покупатель: ') + (state.currentChat.buyer === state.user.nick ? state.currentChat.seller : state.currentChat.buyer); renderMessages(); renderDealActions(); }
+function backToChats() { state.currentChat = null; renderChatsList(); }
+function renderMessages() { const box = document.getElementById('chat-messages'); box.innerHTML = state.currentChat.messages.map(m => { const me = m.from === state.user.nick; return `<div class="msg ${me?'me':''}"><div class="bubble">${esc(m.text)}</div><div class="time">${new Date(m.time).toLocaleString()}</div></div>`; }).join(''); box.scrollTop = box.scrollHeight; }
+function sendMessage() { const inp = document.getElementById('chat-input'); const text = inp.value.trim(); if (!text || !state.currentChat) return; state.currentChat.messages.push({ from: state.user.nick, text, time: Date.now() }); save(); inp.value = ''; renderMessages(); notify('Новое сообщение', text.slice(0,50)); }
+function renderDealActions() { const el = document.getElementById('deal-actions'); const c = state.currentChat; if (!c || c.status !== 'active') { el.innerHTML = c && c.status === 'confirmed' ? '<span style="color:var(--success)">Сделка подтверждена ✓</span>' : ''; return; } const isBuyer = c.buyer === state.user.nick; let html = ''; if (isBuyer) { html += `<button class="btn-3d green small" onclick="confirmReceipt()">Подтвердить получение</button>`; const hours3 = Date.now() - c.created > 3*3600*1000; if (hours3 && !c.reportSent) html += `<button class="btn-3d small" style="background:linear-gradient(145deg,#ff1744,#b71c1c);" onclick="openReport()">Репорт</button>`; } el.innerHTML = html; }
+function confirmReceipt() { showModal(`<h3>Точно товар пришёл?</h3><p>После подтверждения Vcoin уйдут продавцу.</p><div style="display:flex;gap:10px;margin-top:16px;"><button class="btn-3d green" onclick="doConfirm(true)">Да</button><button class="btn-3d" onclick="closeModal()">Нет</button></div>`); }
+function doConfirm(yes) { closeModal(); if (!yes) return; const c = state.currentChat; c.status = 'confirmed'; c.confirmedAt = Date.now(); const seller = getUser(c.seller); if (seller) { seller.vcoin = (seller.vcoin || 0) + c.price; if (state.discountsOn && state.user.discounts) { const cb = state.user.discounts.find(d => d.type === 'cashback' && d.usesLeft > 0); if (cb) { const back = Math.floor(c.price * cb.value / 100); state.user.vcoin += back; cb.usesLeft--; showToast('Кэшбэк +' + back + ' Vcoin'); } } saveUser(seller); } c.messages.push({ from: 'system', text: 'Покупатель подтвердил получение товара. Сделка завершена.', time: Date.now() }); save(); saveUser(state.user); updateHeader(); renderMessages(); renderDealActions(); setTimeout(() => askReview(c), 500); }
+function askReview(c) { showModal(`<h3>Оставить отзыв?</h3><p>Оценка 1–5 и текст (минимум 6 слов) или отклонить.</p><div style="margin:12px 0;">${[1,2,3,4,5].map(n => `<button class="btn-3d small" onclick="setRating(${n})" id="r${n}">${n}★</button>`).join('')}</div><textarea id="review-text" rows="3" placeholder="Текст отзыва (больше 5 слов)"></textarea><div style="display:flex;gap:8px;margin-top:12px;"><button class="btn-3d green" onclick="submitReview()">Отправить</button><button class="btn-3d" onclick="closeModal()">Отклонить</button></div>`); window._reviewRating = 0; }
+function setRating(n) { window._reviewRating = n; for (let i=1;i<=5;i++) document.getElementById('r'+i).style.opacity = i<=n ? 1 : 0.4; }
+function submitReview() { const text = document.getElementById('review-text').value.trim(); const words = text.split(/\s+/).filter(Boolean); if (window._reviewRating < 1) return showToast('Выбери оценку'); if (words.length < 6) return showToast('Текст должен быть больше 5 слов'); const c = state.currentChat; c.review = { rating: window._reviewRating, text, by: state.user.nick, time: Date.now() }; c.messages.push({ from: 'system', text: `Отзыв: ${window._reviewRating}★ — ${text}`, time: Date.now() }); save(); closeModal(); showToast('Спасибо за отзыв!'); renderMessages(); }
+function openReport() { showModal(`<h3>Репорт</h3><p>Опиши проблему (можно прикрепить до 10 фото)</p><textarea id="report-text" rows="4"></textarea><input type="file" id="report-imgs" accept="image/*" multiple><div style="display:flex;gap:8px;margin-top:12px;"><button class="btn-3d" style="background:linear-gradient(145deg,#ff1744,#b71c1c);" onclick="submitReport()">Отправить репорт</button><button class="btn-3d" onclick="closeModal()">Отмена</button></div>`); }
+function submitReport() { const text = document.getElementById('report-text').value.trim(); if (!text) return showToast('Опиши проблему'); const c = state.currentChat; const files = document.getElementById('report-imgs').files; const imgs = []; let done = 0; const total = Math.min(files.length, 10); if (total === 0) { finishReport(text, []); return; } Array.from(files).slice(0,10).forEach(f => { const r = new FileReader(); r.onload = e => { imgs.push(e.target.result); done++; if (done === total) finishReport(text, imgs); }; r.readAsDataURL(f); }); }
+function finishReport(text, imgs) { const c = state.currentChat; c.reportSent = true; state.reports.push({ id: 'r_' + Date.now(), from: state.user.nick, against: c.seller, chatId: c.id, text, images: imgs, time: Date.now(), status: 'open' }); c.messages.push({ from: 'system', text: 'Покупатель отправил репорт.', time: Date.now() }); save(); closeModal(); showToast('Репорт отправлен админам'); renderDealActions(); }
+function openDealProfile() { const c = state.currentChat; if (!c) return; const p = c.product; let imgs = (p.images || []).map((src,i) => `<img src="${src}" style="max-width:100%;border-radius:10px;margin:4px 0;">`).join('') || '<p>Нет картинок</p>'; showModal(`<h3>${esc(p.title)}</h3><div style="display:flex;gap:6px;overflow-x:auto;margin:10px 0;">${imgs}</div><p><strong>Категория:</strong> ${esc(p.cat)}</p><p><strong>Цена:</strong> ${c.price} Vcoin</p><p><strong>Описание:</strong><br>${esc(p.desc)}</p>${p.instruction ? `<p><strong>Инструкция:</strong><br>${esc(p.instruction)}</p>` : ''}<p style="font-size:12px;color:var(--muted)">Продавец: ${esc(p.seller)} • Покупатель: ${esc(c.buyer)}</p><button class="btn-3d small" onclick="closeModal()" style="margin-top:12px;">Закрыть</button>`); }
+function showModal(html) { document.getElementById('modal-root').innerHTML = `<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`; }
+function closeModal() { document.getElementById('modal-root').innerHTML = ''; }
+function renderProfile() { const u = state.user; let nick = u.nick; if (ADMINS.includes(nick) && !state.hideEmoji) nick += ' 🛡️'; document.getElementById('my-nick').textContent = nick; document.getElementById('my-vcoin').textContent = u.vcoin + ' Vcoin'; document.getElementById('my-joined').textContent = 'С нами с ' + new Date(u.joined).toLocaleDateString(); const av = document.getElementById('my-avatar'); av.src = u.avatar || 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="90" height="90"><rect fill="%231a2238" width="90" height="90"/><text x="45" y="55" text-anchor="middle" fill="%239aa0c0" font-size="30">?</text></svg>'; const ban = document.getElementById('my-banner'); ban.innerHTML = ''; if (u.banner) { if (u.banner.startsWith('data:video') || u.banner.includes('video')) ban.innerHTML = `<video src="${u.banner}" autoplay muted loop style="width:100%;height:100%;object-fit:cover;"></video>`; else ban.innerHTML = `<img src="${u.banner}" style="width:100%;height:100%;object-fit:cover;">`; } const myP = state.products.filter(p => p.seller === u.nick); document.getElementById('my-products').innerHTML = myP.map(p => productCard(p)).join('') || '<p style="color:var(--muted)">Нет товаров</p>'; }
+function renderSettings() { document.getElementById('set-nick').value = state.user.nick; const list = document.getElementById('devices-list'); const devs = state.user.devices || []; const cur = getDeviceId(); list.innerHTML = devs.map(d => `<div style="padding:6px 0;font-size:13px;">${d === cur ? '🟢 Текущее' : '⚪'} ${d.slice(0,20)}...</div>`).join('') || '<p>Нет данных</p>'; }
+function toggleMusic() { state.musicOn = document.getElementById('set-music').checked; const a = document.getElementById('bg-music'); if (state.musicOn) a.play().catch(()=>{}); else a.pause(); }
+function toggleEmoji() { state.hideEmoji = !document.getElementById('set-emoji').checked; updateHeader(); renderProfile(); }
+function toggleDiscounts() { state.discountsOn = document.getElementById('set-discounts').checked; }
+function changeNick() { const newNick = document.getElementById('set-nick').value.trim().toLowerCase(); if (!newNick || newNick === state.user.nick) return; if (/[\u{1F300}-\u{1F9FF}]/u.test(newNick) || newNick.includes('🛡️')) return showToast('Эмодзи запрещены'); if (getUser(newNick)) return showToast('Ник занят'); if (ADMINS.includes(state.user.nick)) return showToast('Админам нельзя менять ник'); localStorage.removeItem('refen_user_' + state.user.nick); state.user.nick = newNick; saveUser(state.user); updateHeader(); showToast('Ник изменён'); }
+function changePass() { const oldp = document.getElementById('set-old-pass').value; const newp = document.getElementById('set-new-pass').value; if (oldp !== state.user.pass) return showToast('Старый пароль неверен'); if (!newp) return showToast('Введи новый пароль'); state.user.pass = newp; saveUser(state.user); document.getElementById('set-old-pass').value = ''; document.getElementById('set-new-pass').value = ''; showToast('Пароль изменён'); }
+function logoutOtherDevices() { const cur = getDeviceId(); state.user.devices = [cur]; saveUser(state.user); renderSettings(); showToast('Остальные устройства отключены'); }
+function uploadAvatar() { const f = document.getElementById('set-avatar').files[0]; if (!f) return; const isAdmin = ADMINS.includes(state.user.nick); if (f.type.startsWith('video/') && !isAdmin) return showToast('Только админам можно видео-аватар'); const r = new FileReader(); r.onload = e => { state.user.avatar = e.target.result; saveUser(state.user); renderProfile(); showToast('Аватар обновлён'); }; r.readAsDataURL(f); }
+function removeAvatar() { state.user.avatar = ''; saveUser(state.user); renderProfile(); }
+function uploadBanner() { const f = document.getElementById('set-banner').files[0]; if (!f) return; const r = new FileReader(); r.onload = e => { state.user.banner = e.target.result; saveUser(state.user); renderProfile(); showToast('Баннер обновлён'); }; r.readAsDataURL(f); }
+function removeBanner() { state.user.banner = ''; saveUser(state.user); renderProfile(); }
+function getMSKDay() { const now = new Date(); const msk = new Date(now.toLocaleString('en-US', { timeZone: 'Europe/Moscow' })); return msk.toISOString().slice(0,10); }
+function checkDaily() { const today = getMSKDay(); const u = state.user; if (u.lastDaily === today) { document.getElementById('btn-claim-daily').disabled = true; document.getElementById('btn-claim-daily').textContent = 'Уже получено сегодня'; } else { document.getElementById('btn-claim-daily').disabled = false; document.getElementById('btn-claim-daily').textContent = 'Забрать награду'; } const rewards = [null,{v:50},{v:50,disc:{type:'percent_half',value:20,uses:1,hours:1}},{v:100},{v:130,disc:{type:'percent_half',value:35,uses:1,hours:1}},{v:200},{v:240},{v:280},{v:310,disc:{type:'cashback',value:40,uses:1}},{v:350},{v:450,disc:{type:'percent_all',value:25,uses:2,hours:1}}]; let day = (u.streak || 0) + 1; if (day > 10) day = 10; document.getElementById('streak-day').textContent = day; const r = rewards[day]; let txt = `Награда: ${r.v} Vcoin`; if (r.disc) { if (r.disc.type === 'cashback') txt += ` + ${r.disc.value}% кэшбэк на 1 использование`; else txt += ` + скидка ${r.disc.value}% (${r.disc.uses} исп., ${r.disc.hours}ч)`; } document.getElementById('daily-reward-text').textContent = txt; }
+function claimDaily() { const today = getMSKDay(); if (state.user.lastDaily === today) return; const rewards = [null,{v:50},{v:50,disc:{type:'percent_half',value:20,uses:1,hours:1}},{v:100},{v:130,disc:{type:'percent_half',value:35,uses:1,hours:1}},{v:200},{v:240},{v:280},{v:310,disc:{type:'cashback',value:40,uses:1}},{v:350},{v:450,disc:{type:'percent_all',value:25,uses:2,hours:1}}]; let day = (state.user.streak || 0) + 1; if (day > 10) day = 10; const r = rewards[day]; state.user.vcoin += r.v; if (r.disc) { if (!state.user.discounts) state.user.discounts = []; state.user.discounts.push({ type: r.disc.type, value: r.disc.value, usesLeft: r.disc.uses, until: r.disc.hours ? Date.now() + r.disc.hours * 3600000 : Infinity }); } state.user.streak = day; state.user.lastDaily = today; saveUser(state.user); updateHeader(); checkDaily(); showToast('Получено +' + r.v + ' Vcoin!'); }
+function renderPanel() { if (!ADMINS.includes(state.user.nick)) return; const list = document.getElementById('reports-list'); list.innerHTML = state.reports.filter(r => r.status === 'open').map(r => `<div class="card" style="margin-bottom:10px;"><p><strong>От:</strong> ${esc(r.from)} → <strong>На:</strong> ${esc(r.against)}</p><p>${esc(r.text)}</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;"><button class="btn-3d small" onclick="viewReportChat('${r.chatId}')">Смотреть чат</button><button class="btn-3d small green" onclick="dismissReport('${r.id}')">Отклонить</button><button class="btn-3d small" style="background:linear-gradient(145deg,#ff1744,#b71c1c);" onclick="banFromReport('${r.against}')">Бан</button></div></div>`).join('') || '<p style="color:var(--muted)">Репортов нет</p>'; }
+function adminAddVcoin() { const n = parseInt(document.getElementById('admin-add-vcoin').value) || 0; state.user.vcoin += n; saveUser(state.user); updateHeader(); showToast('+' + n + ' Vcoin'); }
+function adminResetVcoin() { state.user.vcoin = 0; saveUser(state.user); updateHeader(); showToast('Vcoin обнулены'); }
+function dismissReport(id) { const r = state.reports.find(x => x.id === id); if (r) r.status = 'dismissed'; save(); renderPanel(); }
+function viewReportChat(chatId) { openChat(chatId); document.querySelector('[data-tab="chats"]').click(); }
+function banFromReport(nick) { document.getElementById('ban-nick').value = nick; }
+function adminBanByNick() { const nick = document.getElementById('ban-nick').value.trim().toLowerCase(); if (!nick) return; if (ADMINS.includes(nick)) return showToast('Нельзя банить админов'); const y = parseInt(document.getElementById('ban-y').value) || 0; const d = parseInt(document.getElementById('ban-d').value) || 0; const h = parseInt(document.getElementById('ban-h').value) || 0; const m = parseInt(document.getElementById('ban-m').value) || 0; const ms = ((y*365 + d)*24*60 + h*60 + m) * 60000; if (ms <= 0) return showToast('Укажи время'); state.bans[nick] = { until: Date.now() + ms, by: state.user.nick }; save(); showToast(nick + ' забанен'); }
+load(); createSnow();
+const last = localStorage.getItem('refen_last_nick');
+if (last) { const u = getUser(last); if (u) { state.user = u; afterLogin(); } }
+document.getElementById('login-nick').addEventListener('keydown', e => { if (e.key==='Enter') doLogin(); });
+document.getElementById('login-pass').addEventListener('keydown', e => { if (e.key==='Enter') doLogin(); });
+</script>
+</body>
+</html>
